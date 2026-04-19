@@ -1,0 +1,28 @@
+# DataMind — backend API + MCP server
+# Build from repo root:  docker build -f docker/Dockerfile.backend -t datamind-backend .
+
+FROM python:3.12-slim
+
+WORKDIR /app
+
+# System deps for psycopg2-binary and fastembed
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    gcc libpq-dev curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Python deps — install before copying source so the layer is cached
+COPY backend/requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Application source
+COPY backend/ ./
+COPY config/  ./config/
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONPATH=/app
+
+EXPOSE 8010 8011
+
+# Run Alembic migrations then start the API
+CMD ["sh", "-c", "alembic upgrade head && python main.py"]

@@ -1,0 +1,44 @@
+# Field name mappings — maps obfuscated/abbreviated column names to natural language names.
+#
+# Used by CompositeClassifier (highest priority signal, before LLM inference).
+# Format: column_name: "natural language description"
+#
+# Add entries for any columns whose names are too cryptic for the LLM to infer
+# semantic type from the name alone.
+
+# ── Customer fields ──────────────────────────────────────────────────────────
+cst_em_ad: "customer email address"
+cst_ph_no: "customer phone number"
+cst_fn: "customer first name"
+cst_ln: "customer last name"
+cst_dob: "customer date of birth"
+cst_ssn: "customer social security number"
+cst_addr1: "customer address line 1"
+cst_addr2: "customer address line 2"
+cst_zip: "customer postal code"
+
+# ── Order / payment fields ────────────────────────────────────────────────────
+ord_crd_no: "order credit card number"
+ord_cvv: "credit card CVV"
+ord_exp_dt: "credit card expiry date"
+ord_amt: "order amount"
+ord_ccy: "order currency code"
+ord_dt: "order date"
+
+# ── Employee fields ───────────────────────────────────────────────────────────
+emp_sal: "employee salary"
+emp_bnk_acct: "employee bank account number"
+emp_tax_id: "employee tax identifier"
+emp_mgr_id: "employee manager identifier"
+
+# ── Health / PHI fields ───────────────────────────────────────────────────────
+pt_dob: "patient date of birth"
+pt_diag_cd: "patient diagnosis code"
+pt_ins_id: "patient insurance identifier"
+pt_mrn: "patient medical record number"
+
+# ── Generic abbreviations ─────────────────────────────────────────────────────
+cr_dt: "created date"
+upd_dt: "updated date"
+del_flg: "deleted flag"
+src_sys: "source system"

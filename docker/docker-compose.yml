@@ -1,0 +1,84 @@
+name: datamind
+
+# DataMind — full-stack compose
+#
+# Services
+#   postgres    catalog store (metadata, events, review items)
+#   qdrant      vector store (semantic field definitions)
+#   backend     FastAPI API (:8010) + MCP SSE server (:8011)
+#   frontend    Streamlit UI (:8501)
+#
+# Quick start
+#   cp ../.env.example ../.env   # fill in API keys + connector DSNs
+#   docker compose -f docker/docker-compose.yml up --build
+
+services:
+
+  # ── Infrastructure ──────────────────────────────────────────────────────────
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER:     datamind
+      POSTGRES_PASSWORD: datamind
+      POSTGRES_DB:       datamind
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "datamind"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    volumes:
+      - qdrant_data:/qdrant/storage
+    ports:
+      - "6333:6333"   # REST
+      - "6334:6334"   # gRPC
+
+  # ── Application ─────────────────────────────────────────────────────────────
+
+  backend:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.backend
+    env_file: ../.env
+    environment:
+      CATALOG_POSTGRES_DSN: postgresql+asyncpg://datamind:datamind@postgres:5432/datamind
+      QDRANT_HOST:          qdrant
+      QDRANT_PORT:          "6333"
+    ports:
+      - "8010:8010"   # FastAPI
+      - "8011:8011"   # MCP SSE
+    depends_on:
+      postgres:
+        condition: service_healthy
+      qdrant:
+        condition: service_started
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8010/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  frontend:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.frontend
+    environment:
+      DATAMIND_API_URL: http://backend:8010
+    ports:
+      - "8501:8501"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  qdrant_data:
